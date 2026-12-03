@@ -371,10 +371,12 @@ function lugarDe(dir,grb){
   if(/\bICA\s*830\b/.test(d)) return "JR. ICA 830 (PROVEEDOR)";
   if(/TECHSOL/.test(d)) return "TECHSOL (PROVEEDOR)";
   if(/PANAMA\D{0,8}3055/.test(d)) return /\bMDA\b|MESA DE GESTION/.test(d)?"MDA":(/ALMACEN/.test(d)?"SEDE CENTRAL":(p==="TS03"?"MDA":"SEDE CENTRAL"));
-  const i=d.lastIndexOf(" OF "); if(i>=0 && d.slice(i+4).trim()) return "OF. "+d.slice(i+4).trim();
+  const mo=d.match(/.*\sOF\.?\s+(.+)$/); if(mo && mo[1].trim()) return "OF. "+mo[1].trim();
   if(/\bMDA\b|MESA DE GESTION/.test(d)) return "MDA";
   return fixMoji(dir).toUpperCase().replace(/\s+/g," ").trim().slice(0,45);
 }
+// Si el origen/destino quedó como dirección completa ("AV. ... OF CHINCHA"), lo deja como "OF. CHINCHA"
+function lugarCorto(x){ const v=String(x||"").trim(); if(!v||/^OF\.|^(MDA|SEDE CENTRAL|ALMACÉN LURÍN)$|\(PROVEEDOR\)/.test(v)) return v; const l=lugarDe(v); return l&&/^(OF\.|MDA$|SEDE CENTRAL$|ALMACÉN LURÍN$)|\(PROVEEDOR\)/.test(l)?l:v; }
 function ruta(g){
   const p=String(g.grb||"").toUpperCase().slice(0,4), rec=g.serv==="RECOJO", tras=g.serv==="TRASLADO";
   let o=g.orig||"", d="";
@@ -382,6 +384,7 @@ function ruta(g){
   else if(/^(MDA|SEDE CENTRAL|ALMACÉN LURÍN)$|\(PROVEEDOR\)/.test(g.destLugar||"")) d=g.destLugar;   // la dirección de llegada manda cuando es MDA, sede, almacén o proveedor
   else if(tras){ d=(g.dest&&g.dest!==o)?g.dest:(g.destLugar||g.dest||""); }
   else d=g.dest||g.destLugar||"";
+  o=lugarCorto(o); d=lugarCorto(d);
   if(!o){ if(p==="TS01") o="SEDE CENTRAL"; else if(p==="TC01") o="ALMACÉN LURÍN"; }
   if(!d){ if(p==="TS02") d="SEDE CENTRAL"; else if(p==="TC02") d="ALMACÉN LURÍN"; else if(p==="TS03"&&rec) d="MDA"; }
   return {o,d};
