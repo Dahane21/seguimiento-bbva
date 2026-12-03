@@ -408,13 +408,15 @@ function masDiasHabiles(fecha,n){
   const h=horario(d); if(h && d.getHours()+d.getMinutes()/60>h[1]) d.setHours(h[1],0,0,0);
   return d;
 }
+// Para el lead time, un traslado de oficina a MDA se cuenta como recojo
+function comoRecojo(g){ if(g.serv==="RECOJO") return true; if(g.serv!=="TRASLADO") return false; const r=ruta(g); return /^OF\./.test(r.o||"") && r.d==="MDA"; }
 function vence(g){
   if(esAF(g)){ const base=(g.ff&&g.ff.reprog)?g.ff.reprog:g.fguia, L=num(g.lead); return base&&L?sumarDiasHabiles(base,L):null; }
   if(g.plazoExt){ const d=new Date(g.plazoExt); if(!isNaN(d)) return d; }   // el plazo del Extranet ya trae los días extra de recojo
   const base=(g.ff&&g.ff.reprog)?g.ff.reprog:g.fguia; if(!base||!g.te) return null;
   const ini=new Date(base+"T00:00"); ini.setHours(g.corte==="1"?11:15,0,0,0);
   const v=sumarHoras(ini,num(g.te));
-  if(v && g.serv==="RECOJO"){ const extra=g.ti==="LC"||(!g.ti&&g.terr!=="NACIONAL")?(cfg().recExtraLC??2):(cfg().recExtraNac??5); return masDiasHabiles(v,num(extra)); }
+  if(v && comoRecojo(g)){ const extra=g.ti==="LC"||(!g.ti&&g.terr!=="NACIONAL")?(cfg().recExtraLC??2):(cfg().recExtraNac??5); return masDiasHabiles(v,num(extra)); }
   return v;
 }
 function venc(g){
@@ -1118,7 +1120,7 @@ function vCfg(){
   return `
   <div class="card"><h2>Lead time</h2><div class="sec">
     <p class="note"><b>Entregas y traslados:</b> se cuentan las horas TE-REG / TE-EXP del tarifario desde el corte del día de emisión (1° corte 11:00, 2° corte 15:00), solo en horario de oficina: lunes a viernes 9:00–18:00 y sábado 9:00–12:00, sin domingos ni feriados.</p>
-    <p class="note"><b>Recojos (Informática):</b> las mismas horas del tarifario <b>más estos días hábiles adicionales</b>. Si el Extranet trae el plazo, se usa ese (ya los incluye).</p>
+    <p class="note"><b>Recojos y traslados de oficina a MDA (Informática):</b> las mismas horas del tarifario <b>más estos días hábiles adicionales</b>. Si el Extranet trae el plazo, se usa ese (ya los incluye).</p>
     <div class="bar"><label>Local (LC)<input type="number" id="rLocal" min="0" value="${cfg().recExtraLC??2}" style="width:90px"></label>
     <label>Terrestre / aéreo (TE, AE)<input type="number" id="rNac" min="0" value="${cfg().recExtraNac??5}" style="width:90px"></label>
     <button class="btn" id="saveRec" style="align-self:flex-end">Guardar</button></div>
