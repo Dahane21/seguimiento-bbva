@@ -498,11 +498,13 @@ function tarifaDe(g){
   const exp=g.tipo==="EXP";
   return {ti:exp?src.tiE:src.tiR, pri:exp?src.priE:src.priR, tar:exp?src.tarE:src.tarR, te:exp?src.teE:src.teR, ofc:src.ofc, nombre:src.nombre, rep:src.rep, oficina:src.of};
 }
+// Sin código de oficina en el tarifario: si es Lima (sede, almacén, MDA, proveedor) el consignado es BBVA, igual que las oficinas LC del tarifario
+function repLocal(g,ti){ if(ti==="LC") return "BBVA"; const r=ruta(g); return (!/^OF\./.test(r.o||"")&&!/^OF\./.test(r.d||"")&&(r.o||r.d))?"BBVA":""; }
 function enrich(g){
   const t=tarifaDe(g)||{};
   const ti=t.ti||g.ti||"";
   return {...g, ti, terr: ti ? (ti==="LC"?"LOCAL":"NACIONAL") : (g.terr||""), zona:t.nombre||g.zona||"", ofc:t.ofc||g.ofc||"",
-    rep:t.rep||g.rep||"", tar:g.tar||(t.tar!=null?String(t.tar):""), pri:g.pri||(t.pri!=null?String(t.pri):""),
+    rep:t.rep||g.rep||repLocal(g,ti), tar:g.tar||(t.tar!=null?String(t.tar):""), pri:g.pri||(t.pri!=null?String(t.pri):""),
     tarT:t.tar, priT:t.pri, te:t.te||"", enTarifario:!!t.ti, areaS:areaSerie(g), corte:g.corte||"2", consignado:g.consignado||"BBVA", mini:esAF(g)?"NO":miniEf(g), tipo:g.tipo||"REG",
     mod:moduloDe(g), lead:t.lead||g.lead||"", fvol:t.fvol!=null?t.fvol:35, oficinaT:t.oficina||"", vol:g.vol||"NO",
     usuario:g.usuario||(esAF(g)?(String(g.grb||"").toUpperCase().startsWith("TE01")?"GIANFRANCO SAENZ":"VICTOR CHUMPITAZ"):"")};
