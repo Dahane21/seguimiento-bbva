@@ -385,6 +385,9 @@ function ruta(g){
   else if(tras){ d=(g.dest&&g.dest!==o)?g.dest:(g.destLugar||g.dest||""); }
   else d=g.dest||g.destLugar||"";
   o=lugarCorto(o); d=lugarCorto(d);
+  // Traslado a MDA / sede / almacén cuyo origen vino como dirección cortada ("AV. ... OF"): la oficina de la observación es el origen
+  const esLugar=x=>/^OF\.|^(MDA|SEDE CENTRAL|ALMACÉN LURÍN)$|\(PROVEEDOR\)/.test(x||"");
+  if(tras && !esLugar(o) && /^OF\./.test(g.dest||"") && esLugar(d) && !/^OF\./.test(d)) o=g.dest;
   if(!o){ if(p==="TS01") o="SEDE CENTRAL"; else if(p==="TC01") o="ALMACÉN LURÍN"; }
   if(!d){ if(p==="TS02") d="SEDE CENTRAL"; else if(p==="TC02") d="ALMACÉN LURÍN"; else if(p==="TS03"&&rec) d="MDA"; }
   return {o,d};
@@ -801,7 +804,7 @@ function quickRow(g,n){
   const e=estado(g), simple=!puedeRetirar(g);
   const modo=simple||ST.view==="acu"||g.acuse?"ent":(e==="RETIRADO"||e==="DESPACHADO"?"ent":"ret");
   return `<tr class="qrow"><td colspan="${n}"><div class="qp" data-qid="${esc(g._id)}">
-    <b class="mono">${esc(g.grt)}</b><span class="muted qinfo" title="${esc(g.serv)} · ${esc(g.dest)}">${esc(g.serv)} · ${esc(g.dest)}</span>
+    <b class="mono">${esc(g.grt)}</b>${(()=>{ const r=ruta(g), txt=`${g.serv} · ${g.serv==="ENTREGA"?(r.d||g.dest||""):`${r.o||"?"} → ${r.d||"?"}`}`; return `<span class="muted qinfo" title="${esc(txt)}">${esc(txt)}</span>`; })()}
     ${simple?`<span class="pill p-ENTREGADO">Entregado</span><input type="hidden" name="qm" value="ent">`:`<div class="seg"><button type="button" data-qm="ret" aria-pressed="${modo==="ret"}">Retirado</button><button type="button" data-qm="ent" aria-pressed="${modo==="ent"}">Entregado</button></div>`}
     <label class="qd">Fecha <input type="date" id="qDate" value="${today()}"></label>
     <span class="qgo"><label class="qd" id="qRecep" ${modo==="ent"?"":"hidden"}>Recepción <select id="qRecepSel">${(()=>{ const cur=g.recepcion||recepAuto(g), ops=["SELLO SUBGERENTE","SELLO ALMACEN","SELLO MDA"]; if(cur&&!ops.includes(cur)) ops.unshift(cur);
