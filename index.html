@@ -370,7 +370,7 @@ function lugarDe(dir,grb){
   if(/PANAMA\s*3626|ZYTRUST|ZITRUST/.test(d)) return "ZYTRUST (PROVEEDOR)";
   if(/\bICA\s*830\b/.test(d)) return "JR. ICA 830 (PROVEEDOR)";
   if(/TECHSOL/.test(d)) return "TECHSOL (PROVEEDOR)";
-  if(/PANAMA\s*3055/.test(d)) return /\bMDA\b/.test(d)?"MDA":(/ALMACEN/.test(d)?"SEDE CENTRAL":(p==="TS03"?"MDA":"SEDE CENTRAL"));
+  if(/PANAMA\s*3055/.test(d)) return /\bMDA\b|MESA DE GESTION/.test(d)?"MDA":(/ALMACEN/.test(d)?"SEDE CENTRAL":(p==="TS03"?"MDA":"SEDE CENTRAL"));
   const i=d.lastIndexOf(" OF "); if(i>=0 && d.slice(i+4).trim()) return "OF. "+d.slice(i+4).trim();
   return fixMoji(dir).toUpperCase().replace(/\s+/g," ").trim().slice(0,45);
 }
@@ -378,6 +378,7 @@ function ruta(g){
   const p=String(g.grb||"").toUpperCase().slice(0,4), rec=g.serv==="RECOJO", tras=g.serv==="TRASLADO";
   let o=g.orig||"", d="";
   if(rec){ d=g.destLugar||""; if(!o) o=g.dest||""; }
+  else if(/^(MDA|SEDE CENTRAL|ALMACÉN LURÍN)$|\(PROVEEDOR\)/.test(g.destLugar||"")) d=g.destLugar;   // la dirección de llegada manda cuando es MDA, sede, almacén o proveedor
   else if(tras){ d=(g.dest&&g.dest!==o)?g.dest:(g.destLugar||g.dest||""); }
   else d=g.dest||g.destLugar||"";
   if(!o){ if(p==="TS01") o="SEDE CENTRAL"; else if(p==="TC01") o="ALMACÉN LURÍN"; }
