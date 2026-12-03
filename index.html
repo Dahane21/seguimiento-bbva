@@ -336,8 +336,7 @@ const MES_TXT={ENE:1,FEB:2,MAR:3,ABR:4,MAY:5,JUN:6,JUL:7,AGO:8,SET:9,SEP:9,OCT:1
 function estado(g){
   if(g.fent) return "ENTREGADO";
   if(g.ff && g.ff.fecha) return g.ff.reprog ? "REPROGRAMADO" : "FALSO FLETE";
-  // Con fecha de retiro manda RETIRADO, salvo que el manifiesto sea de un día posterior al retiro (ya salió despachado)
-  if(g.fret){ const fm=g.manif&&g.manif.num?toISO(String(g.manif.fecha||"").split(" ")[0]):""; return fm&&fm>g.fret?"DESPACHADO":"RETIRADO"; }
+  if(g.fret) return "RETIRADO";   // con fecha de retiro queda RETIRADO aunque tenga manifiesto
   if(g.manif && g.manif.num) return "DESPACHADO";
   return "ATENDIDO";
 }
